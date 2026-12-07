@@ -3,176 +3,183 @@ import random
 import os
 
 st.set_page_config(
-    page_title="小新的聊天室",
+    page_title="小新的欢乐世界",
     page_icon="🖍️",
-    layout="centered"
+    layout="wide"
 )
 
-# Cute animated design
+# Background and animations
 st.markdown("""
 <style>
 .stApp {
-    background: #fff0f5;
+    background: linear-gradient(135deg, #fff0f5, #ffe1ec, #fff8e8);
 }
 
 h1 {
-    color: #ed6590;
+    color: #ed6090;
     text-align: center;
+    font-size: 42px;
 }
 
 .subtitle {
     text-align: center;
-    color: #ad6681;
-    font-size: 17px;
+    color: #bd6484;
+    font-size: 19px;
 }
 
-.pop {
-    animation: popIn 0.65s cubic-bezier(.2,1.6,.4,1);
+.character {
     text-align: center;
-    font-size: 26px;
-    background: #ffffff;
-    border: 3px solid #ff9dbb;
-    border-radius: 25px;
-    padding: 22px;
-    margin: 12px 0;
-    box-shadow: 0 5px 15px #f5c4d5;
+    font-size: 110px;
+    animation: pop 0.8s cubic-bezier(.2,1.5,.4,1);
 }
 
-@keyframes popIn {
-    0% {
-        transform: scale(0) rotate(-12deg);
-        opacity: 0;
-    }
-    70% {
-        transform: scale(1.15) rotate(4deg);
-    }
-    100% {
-        transform: scale(1) rotate(0);
-        opacity: 1;
-    }
+@keyframes pop {
+    0% {transform: scale(0) translateY(100px); opacity: 0;}
+    70% {transform: scale(1.2) translateY(-10px);}
+    100% {transform: scale(1) translateY(0); opacity: 1;}
 }
 
-.speech {
-    background: #ffe0eb;
-    color: #853e5a;
-    border-radius: 20px;
-    padding: 18px;
+.phrase {
     text-align: center;
-    font-size: 20px;
-    margin: 10px;
-    animation: popIn 0.5s ease-out;
-}
-
-div[data-testid="stChatMessage"] {
+    color: #d94e80;
+    font-size: 28px;
+    font-weight: bold;
     background: white;
-    border-radius: 18px;
-    border: 1px solid #ffd1e0;
+    border: 3px solid #ffb1ca;
+    border-radius: 25px;
+    padding: 25px;
+    margin: 15px auto;
+    animation: pop 0.6s ease-out;
+    box-shadow: 0 6px 18px #f5c5d5;
+}
+
+.decoration {
+    text-align: center;
+    font-size: 25px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {transform: translateY(0);}
+    50% {transform: translateY(-15px);}
+}
+
+.stButton > button {
+    background: #ff9fbe;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    padding: 12px;
+    font-weight: bold;
+    width: 100%;
+}
+
+.stButton > button:hover {
+    background: #ed6594;
+    color: white;
+    transform: scale(1.04);
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🖍️ 野原新之助的聊天室")
-st.markdown(
-    '<p class="subtitle">嘿嘿！我是小新！今天想聊什么呀？</p>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="pop">😆 しんちゃん登场！！<br>你好呀！！</div>',
-    unsafe_allow_html=True
-)
-
-# Different personalities and responses
-responses = {
-    "sad": [
-        ("🥺", "诶？不要难过啦！给你一个大大的拥抱！"),
-        ("❤️", "今天不开心也没关系哦，明天再重新开始！"),
-        ("🤗", "我会陪着你的！你不是一个人！"),
-        ("🌷", "你已经很努力啦！要好好照顾自己哦！")
+# Words and expressions
+scenes = {
+    "登场": [
+        ("😎", "嘿嘿嘿！本天才小新登场！"),
+        ("😆", "大家好！我是野原新之助！"),
+        ("🤩", "注意！超级小新来啦！")
     ],
-    "happy": [
-        ("😆", "哇哈哈哈哈！开心最重要啦！"),
-        ("🎉", "这么开心的事情，一定要告诉我！"),
-        ("🥳", "今天我们一起跳屁屁舞吧！"),
-        ("✨", "嘿嘿！希望你每天都这么开心！")
+    "跳舞": [
+        ("💃", "屁屁舞！屁屁舞！"),
+        ("🤣", "看我的绝招！"),
+        ("🕺", "动感光波——啵啵啵！")
     ],
-    "tired": [
-        ("😴", "累了就休息一下嘛！"),
-        ("🐼", "今天也辛苦啦！不要太勉强自己哦！"),
-        ("💗", "先照顾好自己，其他事情慢慢来！")
+    "搞怪": [
+        ("😏", "你在看我吗？"),
+        ("😜", "嘿嘿嘿，你抓不到我！"),
+        ("😂", "哈哈哈哈！好好玩！"),
+        ("😝", "大象～大象～")
     ],
-    "love": [
-        ("😘", "哎呀！你这个人真有意思！"),
-        ("❤️", "嘿嘿！我们是好朋友！"),
-        ("🥰", "友情万岁！！")
+    "治愈": [
+        ("🥰", "今天也要开心一点哦！"),
+        ("❤️", "给你一个大大的拥抱！"),
+        ("🌷", "不开心也没关系，明天再试试！"),
+        ("🐼", "你已经很棒啦！")
     ],
-    "default": [
-        ("😏", "嘿嘿嘿，你继续说，我在听！"),
-        ("😮", "真的假的？！快告诉我更多！"),
-        ("😂", "哈哈哈哈！你好有趣！"),
-        ("🤔", "嗯……让我这个天才小新想一想！"),
-        ("😆", "来跳屁屁舞吧！！"),
-        ("🐶", "小白也想听你说话！")
+    "惊喜": [
+        ("🎉", "Surprise！小新送你一个惊喜！"),
+        ("✨", "今天也会有好事发生！"),
+        ("🐶", "小白！快过来！"),
+        ("🥳", "今天是快乐的一天！")
     ]
 }
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+if "face" not in st.session_state:
+    st.session_state.face = "😎"
+    st.session_state.phrase = "嘿嘿！欢迎来到小新的世界！"
+    st.session_state.scene = "登场"
 
-# Display conversation
-for msg in st.session_state.messages:
-    with st.chat_message(msg["role"]):
-        st.write(msg["content"])
-
-# Chat input
-user_input = st.chat_input("💬 跟小新说点什么吧...")
-
-if user_input:
-
-    st.session_state.messages.append({
-        "role": "user",
-        "content": user_input
-    })
-
-    text = user_input.lower()
-
-    if any(w in text for w in [
-        "sad", "难过", "伤心", "哭", "不开心"
-    ]):
-        category = "sad"
-
-    elif any(w in text for w in [
-        "happy", "开心", "高兴", "快乐"
-    ]):
-        category = "happy"
-
-    elif any(w in text for w in [
-        "tired", "累", "疲惫", "困"
-    ]):
-        category = "tired"
-
-    elif any(w in text for w in [
-        "love", "喜欢", "爱你", "朋友"
-    ]):
-        category = "love"
-
-    else:
-        category = "default"
-
-    face, reply = random.choice(responses[category])
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": face + " " + reply
-    })
-
-    st.rerun()
-
-# Footer
-st.markdown("---")
 st.markdown(
-    '<p style="text-align:center;color:#d47799;">'
-    '🌸 いつもありがとう！小新和你在一起！ 🌸'
+    "<h1>🖍️ 野原新之助的欢乐世界</h1>",
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<p class="subtitle">嘿嘿！欢迎来到我的地盘！</p>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="decoration">🌸 ⭐ 🌈 💗 ⭐ 🌸</div>',
+    unsafe_allow_html=True
+)
+
+# Character pop-out
+if os.path.exists("shinchan.png"):
+    st.image("shinchan.png", width=300)
+else:
+    st.markdown(
+        f'<div class="character">{st.session_state.face}</div>',
+        unsafe_allow_html=True
+    )
+
+st.markdown(
+    f'<div class="phrase">「{st.session_state.phrase}」</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="decoration">✨ 🧸 ✨</div>',
+    unsafe_allow_html=True
+)
+
+st.write("### 🎀 点击按钮，让小新做不同的事情！")
+
+buttons = [
+    ("😎 小新登场", "登场"),
+    ("💃 屁屁舞", "跳舞"),
+    ("😂 搞怪表情", "搞怪"),
+    ("❤️ 治愈时刻", "治愈"),
+    ("🎁 神秘惊喜", "惊喜")
+]
+
+cols = st.columns(2)
+
+for i, (label, category) in enumerate(buttons):
+    with cols[i % 2]:
+        if st.button(label, key=category):
+            st.session_state.face, st.session_state.phrase = random.choice(
+                scenes[category]
+            )
+            st.session_state.scene = category
+            st.rerun()
+
+st.markdown("---")
+
+st.markdown(
+    '<p style="text-align:center;color:#d66b91;">'
+    '🌷 小新和小白祝你每天开心！ 🌷'
     '</p>',
     unsafe_allow_html=True
 )
+
